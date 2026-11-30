@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
@@ -13,8 +12,9 @@ function AdminPrestamos() {
   const [procesando, setProcesando] = useState(null);
 
   const [prestamoSeleccionado, setPrestamoSeleccionado] = useState(null);
+  const [tipoMensaje, setTipoMensaje] = useState("exito");
   const [observaciones, setObservaciones] = useState(
-    "Entregado en buen estado"
+    "Entregado en buen estado",
   );
 
   const navigate = useNavigate();
@@ -40,6 +40,16 @@ function AdminPrestamos() {
   useEffect(() => {
     cargarPrestamos();
   }, [filtro]);
+
+  useEffect(() => {
+    if (!mensaje) return;
+
+    const temporizador = setTimeout(() => {
+      setMensaje("");
+    }, 3500);
+
+    return () => clearTimeout(temporizador);
+  }, [mensaje]);
 
   function abrirModal(prestamo) {
     setPrestamoSeleccionado(prestamo);
@@ -71,13 +81,14 @@ function AdminPrestamos() {
       });
 
       setPrestamoSeleccionado(null);
-      setMensaje("Devolución registrada correctamente.");
+      setTipoMensaje("exito");
+      setMensaje("¡Devolución registrada correctamente!");
 
       await cargarPrestamos();
     } catch (err) {
+      setTipoMensaje("error");
       setMensaje(err.message || "No se pudo registrar la devolución.");
     } finally {
-      setProcesando(null);
     }
   }
 
@@ -112,14 +123,17 @@ function AdminPrestamos() {
       </section>
 
       {mensaje && (
-        <p className="admin-usuarios-mensaje">{mensaje}</p>
+        <div
+          className={`admin-prestamos-toast ${tipoMensaje}`}
+          role={tipoMensaje === "error" ? "alert" : "status"}
+        >
+          {mensaje}
+        </div>
       )}
 
       {loading && <p>Cargando préstamos...</p>}
 
-      {error && (
-        <p className="admin-usuarios-mensaje">{error}</p>
-      )}
+      {error && <p className="admin-usuarios-mensaje">{error}</p>}
 
       {!loading && !error && (
         <section>
@@ -132,18 +146,27 @@ function AdminPrestamos() {
           ) : (
             <div className="admin-usuarios-grid">
               {prestamos.map((prestamo) => (
-                <article
-                  className="admin-usuario-card"
-                  key={prestamo.loanId}
-                >
+                <article className="admin-usuario-card" key={prestamo.loanId}>
                   <h3>{prestamo.libro}</h3>
 
-                  <p><strong>Préstamo:</strong> #{prestamo.loanId}</p>
-                  <p><strong>Autor:</strong> {prestamo.autor}</p>
-                  <p><strong>ISBN:</strong> {prestamo.isbn}</p>
-                  <p><strong>Usuario:</strong> {prestamo.usuario}</p>
-                  <p><strong>Matrícula:</strong> {prestamo.matricula}</p>
-                  <p><strong>Estado:</strong> {prestamo.estatus}</p>
+                  <p>
+                    <strong>Préstamo:</strong> #{prestamo.loanId}
+                  </p>
+                  <p>
+                    <strong>Autor:</strong> {prestamo.autor}
+                  </p>
+                  <p>
+                    <strong>ISBN:</strong> {prestamo.isbn}
+                  </p>
+                  <p>
+                    <strong>Usuario:</strong> {prestamo.usuario}
+                  </p>
+                  <p>
+                    <strong>Matrícula:</strong> {prestamo.matricula}
+                  </p>
+                  <p>
+                    <strong>Estado:</strong> {prestamo.estatus}
+                  </p>
 
                   <p>
                     <strong>Fecha de préstamo:</strong>{" "}
@@ -161,8 +184,7 @@ function AdminPrestamos() {
                   </p>
 
                   <p>
-                    <strong>Vencido:</strong>{" "}
-                    {prestamo.vencido ? "Sí" : "No"}
+                    <strong>Vencido:</strong> {prestamo.vencido ? "Sí" : "No"}
                   </p>
 
                   <p>
@@ -193,17 +215,14 @@ function AdminPrestamos() {
           >
             <h2>Registrar devolución</h2>
 
-            <p>
-              Estás registrando la devolución del libro:
-            </p>
+            <p>Estás registrando la devolución del libro:</p>
 
             <p>
               <strong>{prestamoSeleccionado.libro}</strong>
             </p>
 
             <p>
-              <strong>Usuario:</strong>{" "}
-              {prestamoSeleccionado.usuario}
+              <strong>Usuario:</strong> {prestamoSeleccionado.usuario}
             </p>
 
             <label htmlFor="observaciones">

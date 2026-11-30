@@ -1,4 +1,3 @@
-
 .admin-prestamos-filtro {
   display: flex;
   align-items: center;
@@ -9,9 +8,9 @@
 
 .admin-prestamos-filtro select {
   padding: 10px;
-  border: 1px solid #D0D5DD;
+  border: 1px solid #d0d5dd;
   border-radius: 8px;
-  background-color: #FFFFFF;
+  background-color: #ffffff;
 }
 
 .admin-prestamos-modal-fondo {
@@ -31,7 +30,7 @@
 .admin-prestamos-modal {
   width: 100%;
   max-width: 500px;
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   border-radius: 12px;
   padding: 25px;
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
@@ -39,7 +38,7 @@
 
 .admin-prestamos-modal h2 {
   margin-top: 0;
-  color: #173B63;
+  color: #173b63;
 }
 
 .admin-prestamos-modal p {
@@ -57,7 +56,7 @@
   display: block;
   width: 100%;
   padding: 12px;
-  border: 1px solid #D0D5DD;
+  border: 1px solid #d0d5dd;
   border-radius: 8px;
   resize: vertical;
   font-family: inherit;
@@ -74,7 +73,7 @@
 
 .admin-prestamos-cancelar {
   padding: 12px 20px;
-  background-color: #E5E7EB;
+  background-color: #e5e7eb;
   color: #344054;
   border: none;
   border-radius: 8px;
@@ -83,10 +82,55 @@
 }
 
 .admin-prestamos-cancelar:hover {
-  background-color: #D0D5DD;
+  background-color: #d0d5dd;
 }
 
 .admin-prestamos-modal button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Notificaciones emergentes */
+.admin-prestamos-toast {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 2000;
+  max-width: 380px;
+  padding: 16px 22px;
+  border-radius: 10px;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  animation: aparecerToast 0.3s ease;
+}
+
+.admin-prestamos-toast.exito {
+  background-color: #16834a;
+}
+
+.admin-prestamos-toast.error {
+  background-color: #d92d20;
+}
+
+@keyframes aparecerToast {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-prestamos-toast {
+    top: 15px;
+    right: 15px;
+    left: 15px;
+    max-width: none;
+  }
 }

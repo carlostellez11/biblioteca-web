@@ -85,4 +85,47 @@
 }
 
 
+/* Notificaciones emergentes */
+.admin-usuarios-toast {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 2000;
+  max-width: 380px;
+  padding: 16px 22px;
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  animation: aparecerToastUsuarios 0.3s ease;
+}
 
+.admin-usuarios-toast.exito {
+  background-color: #16834A;
+}
+
+.admin-usuarios-toast.error {
+  background-color: #D92D20;
+}
+
+@keyframes aparecerToastUsuarios {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-usuarios-toast {
+    top: 15px;
+    right: 15px;
+    left: 15px;
+    max-width: none;
+  }
+}

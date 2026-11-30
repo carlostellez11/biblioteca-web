@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
@@ -11,6 +10,7 @@ function AdminUsuarios() {
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [actualizandoRol, setActualizandoRol] = useState(null);
+  const [tipoMensaje, setTipoMensaje] = useState("exito");
 
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -30,6 +30,16 @@ function AdminUsuarios() {
     cargarUsuarios();
   }, []);
 
+  useEffect(() => {
+    if (!mensaje) return;
+
+    const temporizador = setTimeout(() => {
+      setMensaje("");
+    }, 3500);
+
+    return () => clearTimeout(temporizador);
+  }, [mensaje]);
+
   async function handleCambiarRol(id, nuevoRol) {
     setMensaje("");
     setActualizandoRol(id);
@@ -44,8 +54,8 @@ function AdminUsuarios() {
 
       setUsuarios((usuariosActuales) =>
         usuariosActuales.map((usuario) =>
-          usuario.id === id ? data.user : usuario
-        )
+          usuario.id === id ? data.user : usuario,
+        ),
       );
 
       setMensaje(data.message || "Rol actualizado correctamente.");
@@ -71,13 +81,15 @@ function AdminUsuarios() {
       });
 
       setUsuarios((usuariosActuales) =>
-        usuariosActuales.map((u) =>
-          u.id === usuario.id ? data.user : u
-        )
+        usuariosActuales.map((u) => (u.id === usuario.id ? data.user : u)),
       );
 
-      setMensaje(data.message || "Estado del usuario actualizado.");
+      setTipoMensaje("exito");
+      setMensaje(
+        data.message || "Estado del usuario actualizado correctamente.",
+      );
     } catch (err) {
+      setTipoMensaje("error");
       setMensaje(err.message || "No se pudo actualizar el estado.");
     } finally {
       setActualizandoRol(null);
@@ -103,9 +115,13 @@ function AdminUsuarios() {
       </header>
 
       {mensaje && (
-        <p className="admin-usuarios-mensaje">{mensaje}</p>
+        <div
+          className={`admin-usuarios-toast ${tipoMensaje}`}
+          role={tipoMensaje === "error" ? "alert" : "status"}
+        >
+          {mensaje}
+        </div>
       )}
-
       {loading && <p>Cargando usuarios...</p>}
 
       {error && <p className="admin-usuarios-mensaje">{error}</p>}

@@ -5,6 +5,15 @@ import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import './SolicitudPrestamo.css';
 
+function obtenerFechaLocal() {
+  const hoy = new Date();
+  const anio = hoy.getFullYear();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  const dia = String(hoy.getDate()).padStart(2, '0');
+
+  return `${anio}-${mes}-${dia}`;
+}
+
 function SolicitudPrestamo() {
   const [libros, setLibros] = useState([]);
   const [bookId, setBookId] = useState('');
@@ -16,6 +25,7 @@ function SolicitudPrestamo() {
 
   const { user } = useAuth();
   const navigate = useNavigate();
+  const fechaMinima = obtenerFechaLocal();
 
   useEffect(() => {
     async function cargarLibros() {
@@ -36,6 +46,12 @@ function SolicitudPrestamo() {
     event.preventDefault();
     setError('');
     setMensaje('');
+
+    if (fechaDevolucion < fechaMinima) {
+      setError('La fecha de devolución no puede ser anterior a la fecha de solicitud.');
+      return;
+    }
+
     setEnviando(true);
 
     try {
@@ -132,6 +148,7 @@ function SolicitudPrestamo() {
             <input
               id="fechaDevolucion"
               type="date"
+              min={fechaMinima}
               value={fechaDevolucion}
               onChange={(event) =>
                 setFechaDevolucion(event.target.value)
